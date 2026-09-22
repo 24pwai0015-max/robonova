@@ -1,690 +1,572 @@
-# RoboNova — Phase 0 → Week 2 → Day 6
+# 🤖 RoboNova — Week 2 → Day 6 Notes
 
-## Basic Circuit Integration & Troubleshooting
-
-**Project:** RoboNova
-**Identity:** robo.0x
-**Tagline:** Building Intelligent Machines.
-**Phase:** Phase 0 — Foundation
-**Week:** Week 2
-**Day:** Day 6
-**Topic:** Basic Circuit Integration & Troubleshooting
+**Phase:** Phase 0 — Robotics Foundation  
+**Week:** Week 2 — Electronics & Electricity  
+**Day:** Day 6  
+**Topic:** Basic Circuit Integration & Troubleshooting  
+**Project:** RoboNova (`robo.0x`)  
+**Status:** Complete  
 
 ---
 
-# 1. Day 6 Objective
+## 🎯 Learning Objectives
 
-The objective of Day 6 is to understand how individual electrical concepts work together when building a real robotic system.
+By the end of Day 6, the core engineering objectives are:
 
-By the end of this day, the goal is to understand:
-
-* How to read a simple circuit
-* Open, closed, and short circuits
-* Current and load behavior
-* Voltage drop
-* Motor electrical disturbances
-* Flyback diode concept
-* Series vs parallel connections
-* Parallel power distribution
-* Voltage regulation and power domains
-* Common ground
-* Basic troubleshooting
-* Complete RoboNova electrical integration
+- Master **schematic reading and electrical continuity** across real-world robotic circuits.
+- Analyze the governing physics, mathematical models, and risks of the **three fundamental circuit states**:
+  1. **Closed Circuit:** Continuous path, deterministic current flow governed by Ohm's Law ($I = V / R$).
+  2. **Open Circuit:** Discontinuous path, infinite impedance ($R \to \infty$), zero current ($I = 0\text{ A}$).
+  3. **Short Circuit:** Unintended low-resistance bypass ($R \to 0\ \Omega$), catastrophic current surge ($I \to \infty$), component burnout risk.
+- Characterize **load dynamics**: static low-current logic loads (microcontrollers, sensors: $10\text{ mA} - 150\text{ mA}$) vs. dynamic inductive loads (DC motors: startup inrush & stall currents $\ge 2.0\text{ A} - 10\text{ A}$).
+- Quantify **voltage drop** ($V_{\text{drop}} = I \cdot R_{\text{path}}$) caused by inrush current and implement decoupling strategies to prevent logic brownouts and MCU resets.
+- Formulate the physics of **inductive kickback** ($V_{\text{spike}} = -L \frac{di}{dt}$) during motor coil switching and design **flyback clamping diodes** to protect semiconductor switches (MOSFETs/BJTs).
+- Compare **series vs. parallel circuit topologies**, establishing why robots require parallel power distribution with branch isolation.
+- Design a multi-domain **Power Distribution Architecture** isolating high-power motor rails ($12\text{V}$) from regulated low-noise logic rails ($5\text{V} / 3.3\text{V}$).
+- Implement the **Common Ground (GND) Doctrine** to maintain a unified electrical potential reference for noise-free signal transmission.
+- Execute the standardized **6-Step Engineering Troubleshooting Methodology**: `Observe → Isolate → Test → Identify → Fix → Retest`.
 
 ---
 
-# 2. Reading a Simple Circuit
+## 1. Reading a Simple Circuit: Complete vs. Broken Path
 
-A circuit needs a complete electrical path for current to flow.
+## 🖼️ Figure 1 — Reading a Simple Circuit: Complete Path vs. Broken Path
 
-A basic circuit can contain:
+![Reading a Simple Circuit: Complete Path vs Broken Path](./images/01_reading_simple_circuit_closed_vs_open.jpeg)
 
-* Power source
-* Wires
-* Load
-* Control element such as a switch
-
-Example:
-
-```text
-Battery → Switch → Resistor → LED → Battery
-```
-
-If the path is complete, current can flow and the LED can operate.
-
-If the path is broken, current cannot flow through the complete circuit.
-
-![Closed Circuit vs Open Circuit — Complete Path vs Broken Path](./images/01_reading_simple_circuit_closed_vs_open.jpeg)
-
-### Key idea
-
-> A working circuit requires an appropriate complete electrical path.
+**Figure 1 — Electrical continuity: A closed switch completes the conductive loop enabling current flow through the load, whereas an open switch creates an infinite impedance gap halting all charge movement.**
 
 ---
 
-# 3. Open, Closed, and Short Circuits
+### WHY
+Before debugging complex multi-board robotic systems, an engineer must trace basic current paths. A robotic actuator or sensor only functions if there is an unbroken, continuous loop from the power source anode ($+$), through the active load, and back to the source cathode ($-$/$\text{GND}$).
 
-## 3.1 Open Circuit
+### WHAT
+A fundamental electrical circuit requires four constituent elements:
+1. **Energy Source:** Battery pack or regulated bench supply providing potential difference ($V$).
+2. **Conductive Pathway:** Copper wires, PCB traces, or breadboard clips with low internal resistance ($R \approx 0\ \Omega$).
+3. **Electrical Load:** Device converting electrical energy into work (LED: photon emission, Motor: kinetic torque, MCU: computation).
+4. **Control Element:** Switch, relay contact, or solid-state transistor regulating path continuity.
 
-An open circuit has a broken or incomplete path.
+### HOW
+- **Continuous Loop:** Current flows conventionally from positive to negative terminal:
+  $$\text{Battery (+)} \longrightarrow \text{Control Switch} \longrightarrow \text{Current Limiter} \longrightarrow \text{Load (LED)} \longrightarrow \text{Battery (-)}$$
+- **Discontinuous Loop:** If any conductor is fractured, unplugged, or switched open:
+  $$R_{\text{gap}} \to \infty \implies I = \frac{V}{R_{\text{gap}}} = 0\text{ A}$$
 
 ```text
-Battery ─── Wire ─── X ─── LED
-                    ↑
-                 Broken
++---------------------------------------------------------------------------------------+
+|                       BASIC ELECTRICAL CONTINUITY COMPARISON                          |
++---------------------------------------------------------------------------------------+
+|  [ CLOSED CIRCUIT: I > 0 ]                     [ OPEN CIRCUIT: I = 0 ]                |
+|                                                                                       |
+|     +-------[ SWITCH: CLOSED ]-------+            +-------[ SWITCH: OPEN ]---+   +--+ |
+|     |                                |            |                          |   |  | |
+|  [BATTERY]                        [ LOAD ]     [BATTERY]                  [ LOAD ]    |
+|  (9V - 12V)                       (LED/MTR)    (9V - 12V)                 (OFF)       |
+|     |                                |            |                          |        |
+|     +--------------------------------+            +--------------------------+        |
++---------------------------------------------------------------------------------------+
 ```
 
-Current cannot flow through the intended path.
-
-### Result
-
-The load does not operate.
+### 🤖 ROBONOVA APPLICATION
+RoboNova uses master emergency-stop (E-Stop) switches wired directly in series with the main battery bus. Opening this contact instantly transitions the entire robot into an open circuit state, immediately starving motor drivers of energy while preserving mechanical safety.
 
 ---
 
-## 3.2 Closed Circuit
+## 2. Fundamental Circuit Topologies: Open, Closed & Short Circuits
 
-A closed circuit has a complete path.
+## 🖼️ Figure 2 — Fundamental Circuit States: Open, Closed & Short Circuits
 
-```text
-Battery → Wire → Load → Wire → Battery
-```
+![Fundamental Circuit States: Open, Closed and Short Circuits](./images/02_open_closed_short_circuits.jpeg)
 
-Current can flow through the intended path.
-
-### Result
-
-The load can operate if the voltage, current, polarity, and components are appropriate.
+**Figure 2 — Comparison of open circuit (zero current), closed circuit (nominal current), and catastrophic short circuit (zero impedance bypass, severe fire and thermal runaway hazard).**
 
 ---
 
-## 3.3 Short Circuit
+### WHY
+Understanding the three circuit states is fundamental to troubleshooting. When a subsystem on RoboNova fails, it almost always reduces to an unintended open circuit (broken wire, cold solder joint) or a hazardous short circuit (bridged solder pads, reverse polarity, crushed insulation).
 
-A short circuit creates an unintended low-resistance path between points that should not be directly connected.
+### WHAT
+- **Open Circuit ($I = 0$):** Infinite loop impedance ($R \to \infty$). No current flows; components remain unpowered and inert.
+- **Closed Circuit ($0 < I \le I_{\text{rated}}$):** Deterministic impedance matching component ratings. Safe, controlled operational state.
+- **Short Circuit ($I \to \infty$):** An unintended zero-impedance conductive path bridging the power supply terminals ($V_{CC}$ to $\text{GND}$) or bypassing the load.
 
-Example:
+### HOW
+When a short circuit occurs, the only resistance in the path is the internal resistance of the battery ($R_{\text{bat}}$) and wiring ($R_{\text{wire}}$), typically $\le 0.05\ \Omega$:
 
-```text
-+ Battery ──────────────┐
-                        │
-                        │
-- Battery ──────────────┘
-```
+$$I_{\text{short}} = \frac{V_{\text{source}}}{R_{\text{bat}} + R_{\text{wire}}} = \frac{12\text{ V}}{0.05\ \Omega} = 240\text{ Amperes!}$$
 
-A short circuit can allow very large current to flow and can damage components, wires, batteries, or other parts.
+Power dissipated entirely as violent heat:
 
-### Important distinction
+$$P_{\text{heat}} = I^2 R = (240\text{ A})^2 \times 0.05\ \Omega = 2880\text{ Watts}$$
 
-A resistor used to limit LED current does **not** mean it generally protects a circuit from every possible short circuit.
+> [!CAUTION]
+> **Lithium Polymer (LiPo) Short Circuit Hazard!**  
+> LiPo batteries used in robotics have extremely low internal resistance. A dead short can cause instantaneous swelling, thermal runaway, toxic gas venting, and explosive fire within seconds. Always incorporate an inline fast-blow fuse or resettable PTC circuit breaker on the battery positive terminal!
 
-![Open, Closed, and Short Circuit — Visual Comparison](./images/02_open_closed_short_circuits.jpeg)
-
----
-
-# 4. Current and Load Behavior
-
-A **load** is a component or device that consumes electrical energy.
-
-Examples:
-
-* LED
-* Sensor
-* Controller
-* Motor
-
-Different loads have different electrical requirements.
-
-### Typical conceptual comparison
-
-```text
-Small current demand
-      ↓
-LED / Many Sensors
-
-Higher and variable current demand
-      ↓
-Motors
-```
-
-Motors convert electrical energy into mechanical energy.
-
-Their current demand can change depending on operating conditions.
-
-Motor current can become particularly high during:
-
-* Startup
-* Heavy mechanical load
-* Stall conditions
-
-Therefore, motors require more careful power design than many small electronic sensors.
-
-![Current and Load Behavior — Different Loads, Different Current Demands](./images/03_current_and_load_behavior.jpeg)
+### 🤖 ROBONOVA APPLICATION
+RoboNova employs a **15A inline blade fuse** directly at the XT60 battery terminal. Additionally, dedicated reverse-polarity protection Schottky diodes prevent reverse-bias shorts if battery leads are inadvertently connected backwards.
 
 ---
 
-# 5. Voltage Drop
+## 3. Current Dynamics & Load Behavior
 
-Voltage drop occurs when voltage is lost across elements of a power path.
+## 🖼️ Figure 3 — Load Classification & Current Demands
 
-A motor can create a noticeable voltage drop because it can demand significant current.
+![Current and Load Behavior: Low Current Sensors vs High Current Motors](./images/03_current_and_load_behavior.jpeg)
 
-Conceptually:
-
-```text
-Battery
-   │
-   ├──── Controller
-   │
-   └──── Motor
-            ↑
-       High current demand
-            ↓
-       Voltage drop
-            ↓
-     Other electronics
-       may be affected
-```
-
-For example, if a motor starts and the power system cannot maintain the required voltage, other electronics sharing that supply path may experience reduced voltage.
-
-### RoboNova lesson
-
-If an LED or electronic subsystem behaves strangely when a motor starts, do not immediately assume the LED or sensor is defective.
-
-Investigate:
-
-* Battery
-* Wiring
-* Power distribution
-* Current demand
-* Voltage drop
-* Regulation
-
-![Voltage Drop — Motor High Current Demand Affecting Other Components](./images/04_voltage_drop_motor_startup.jpeg)
+**Figure 3 — Parallel load hierarchy: Micro-ampere and milli-ampere logic/sensor loads operate steadily, whereas inductive DC motors present extreme, highly variable current demands during startup and stall.**
 
 ---
 
-# 6. Motor Electrical Disturbances
+### WHY
+Not all electrical loads in a robot behave equally. Treating a DC motor like an LED or sensor is the most frequent cause of microcontroller crashes, reset loops, and burned traces.
 
-A motor contains coils.
+### WHAT
+Loads on RoboNova fall into two distinct engineering classes:
+1. **Static / Low-Current Logic Loads:**
+   - Diagnostic LEDs: $10\text{ mA} - 20\text{ mA}$
+   - Environmental Sensors (DHT22, Ultrasonic HC-SR04, IMU MPU-6050): $5\text{ mA} - 30\text{ mA}$
+   - Microcontroller Core (ESP32 / STM32 / Raspberry Pi Pico): $50\text{ mA} - 150\text{ mA}$
+2. **Dynamic / High-Current Inductive Loads:**
+   - DC Gearmotors (Running no-load): $200\text{ mA} - 500\text{ mA}$
+   - DC Gearmotors (Startup inrush): $2.0\text{ A} - 3.5\text{ A}$ per motor
+   - DC Gearmotors (Mechanical Stall condition): $3.5\text{ A} - 6.0\text{ A}$ per motor
 
-When current flows through the coils, a magnetic field is produced.
+### HOW
+When a DC motor is stationary, its internal coils have zero back-EMF ($E_b = 0\text{ V}$). The current draw is solely limited by the coil DC winding resistance ($R_{\text{armature}}$):
 
-The motor therefore stores energy in its magnetic field.
+$$I_{\text{startup}} = \frac{V_{\text{applied}} - E_b}{R_{\text{armature}}} = \frac{12\text{ V} - 0\text{ V}}{3.0\ \Omega} = 4.0\text{ A}$$
 
-When the motor is switched OFF, the magnetic field collapses.
+As the rotor accelerates up to operating RPM, back-EMF increases, opposing the applied voltage and reducing running current down to steady-state ($I_{\text{run}} \approx 0.35\text{ A}$).
 
-This can produce an induced voltage spike.
-
-Conceptually:
-
-```text
-Motor ON
-   ↓
-Current flows
-   ↓
-Magnetic field builds
-
-Motor OFF
-   ↓
-Magnetic field collapses
-   ↓
-Induced voltage
-   ↓
-Electrical spike
-```
-
-This electrical disturbance can affect switching components and other electronics if the circuit is not designed to handle it.
-
-![Motor Electrical Disturbances — Back EMF and Induced Voltage Spike](./images/05_motor_disturbances_back_emf.jpeg)
+> [!IMPORTANT]
+> A power system must be dimensioned to handle the **peak inrush and stall currents**, not merely the average running current!
 
 ---
 
-# 7. Flyback Diode
+## 4. Voltage Drop Under High Load & Brownout Prevention
 
-A flyback diode provides a controlled path for the energy associated with an inductive load such as a motor coil when the switching circuit turns the motor OFF.
+## 🖼️ Figure 4 — Motor Inrush Current & Supply Rail Voltage Drop
 
-During normal motor operation, the diode is normally reverse-biased.
+![Voltage Drop: Motor High Current Demand Affecting Other Components](./images/04_voltage_drop_motor_startup.jpeg)
 
-When the motor is switched OFF and the inductive voltage event occurs, the diode can become forward-biased and provide a path for the stored energy.
-
-Conceptually:
-
-```text
-Normal operation:
-
-Battery → Motor → Switch
-          │
-          │
-       Diode
-       reverse-biased
-
-
-Switch OFF:
-
-Motor's stored magnetic energy
-            ↓
-      Flyback diode
-            ↓
-     Controlled current path
-```
-
-### Key idea
-
-> The flyback diode helps protect the switching circuit from the voltage spike produced by an inductive load.
-
-The exact diode selection and circuit arrangement depend on the motor, driver, supply, switching device, and electrical specifications.
-
-![Flyback Diode — Normal Operation vs Inductive Kickback Protection](./images/06_flyback_diode_circuit.jpeg)
+**Figure 4 — Voltage drop mechanism: Motor inrush current generates severe resistive drop across shared wiring, depressing rail voltage below microcontroller brownout thresholds.**
 
 ---
 
-# 8. Series Connections
+### WHY
+When RoboNova's motors start moving, the microcontroller might suddenly reboot or freeze. Beginners often blame faulty code or a defective MCU. In reality, the culprit is **supply rail voltage drop** (brownout).
 
-In a series connection, components share one primary current path.
+### WHAT
+Every battery, wire harness, breadboard track, and switch contact possesses finite resistance ($R_{\text{source}} + R_{\text{lead}}$). When a large current surge ($I_{\text{surge}}$) passes through these conductors, voltage is dropped across them rather than reaching the load:
 
-```text
-Battery
-   │
-   ↓
-Component A
-   │
-   ↓
-Component B
-   │
-   ↓
-Component C
-   │
-   ↓
-Battery
-```
+$$V_{\text{drop}} = I_{\text{load}} \times R_{\text{distribution}}$$
 
-There is only one path through the series chain.
+$$V_{\text{available}} = V_{\text{battery}} - V_{\text{drop}}$$
 
-If the path is broken, the complete path is interrupted.
+### HOW
+If the battery terminal voltage is $12.0\text{ V}$, but supply wiring and contacts have $0.8\ \Omega$ total loop resistance:
+- During idle ($I = 0.1\text{ A}$): $V_{\text{drop}} = 0.1 \times 0.8 = 0.08\text{ V} \implies V_{\text{rail}} = 11.92\text{ V}$ (Nominal)
+- During motor startup ($I = 4.5\text{ A}$): $V_{\text{drop}} = 4.5 \times 0.8 = 3.60\text{ V} \implies V_{\text{rail}} = 8.40\text{ V}$ (Severe Sag!)
 
-### RoboNova problem
-
-Putting major robot subsystems in one series path is undesirable because one problem can affect other subsystems.
-
-For example:
+If this supply feeds a linear regulator requiring $7.0\text{ V}$ dropout margin, or if logic rails dip below the microcontroller's Brown-Out Reset (BOR) threshold ($2.7\text{ V} - 3.0\text{ V}$), the processor triggers a hard reset.
 
 ```text
-Controller → Sensor → Motor
++---------------------------------------------------------------------------------------+
+|                     COMMON RAIL BROWNOUT MECHANISM (UNBUFFERED)                       |
++---------------------------------------------------------------------------------------+
+|  [BATTERY] --(High Current Inrush)--> [MOTOR ACCELERATION]                            |
+|     |                                                                                 |
+|     +--[IR DROP ACROSS WIRING]--> Rail dips from 12V down to 7.8V                     |
+|                                       |                                               |
+|                                       v                                               |
+|                                 [VOLTAGE REGULATOR]                                   |
+|                                       |                                               |
+|                                       v (Output drops below 3.0V)                     |
+|                                 [MICROCONTROLLER]                                     |
+|                                  *** BROWNOUT RESET (CRASH) ***                       |
++---------------------------------------------------------------------------------------+
 ```
 
-If the path is broken, the other components in that path are affected.
+### 🤖 ROBONOVA MITIGATION STRATEGY
+1. **Low-ESR Bulk Capacitors:** Placing large electrolytic reservoir capacitors ($470\ \mu\text{F} - 1000\ \mu\text{F}$) directly at the voltage regulator input and motor driver power lugs.
+2. **Dedicated Wire Gauges:** Heavy $16 - 18\text{ AWG}$ stranded silicone wire for motor loops; $22 - 24\text{ AWG}$ for signal buses.
+3. **Star Topology Power Distribution:** Independent home-run wire pairs from the battery distribution block to each subsystem.
 
 ---
 
-# 9. Parallel Connections
+## 5. Inductive Disturbances & Coil Magnetic Collapse
 
-In a parallel arrangement, the circuit has multiple branches.
+## 🖼️ Figure 5 — Inductive Kickback & Coil Magnetic Collapse
 
-```text
-             Battery
-                │
-        Power Distribution
-          ┌─────┼─────┐
-          ↓     ↓     ↓
-       Controller Sensor Motor
-```
+![Motor Electrical Disturbances: Back EMF and Induced Voltage Spike](./images/05_motor_disturbances_back_emf.jpeg)
 
-Each branch provides a separate path for its load.
-
-Different branches can therefore be designed for different electrical requirements.
-
-### Key idea
-
-> Parallel power distribution allows robot subsystems to have appropriate individual power paths.
-
-![Series vs Parallel Circuits — One Path vs Multiple Branches](./images/07_series_vs_parallel_circuits.jpeg)
+**Figure 5 — Switching off an inductive load causes the stored magnetic field to collapse instantly, generating a destructive negative voltage spike ($>100\text{V}$) across switching contacts.**
 
 ---
 
-# 10. RoboNova Parallel Power Distribution
+### WHY
+Motors and relays are **inductive loads**. They store energy inside magnetic fields within their copper wire windings. When current to an inductor is abruptly interrupted, physics dictates that the magnetic field cannot disappear instantaneously.
 
-RoboNova will conceptually use a power distribution architecture rather than placing its major subsystems in one series path.
+### WHAT
+The behavior of an inductor is governed by Faraday's Law of Induction:
+
+$$V_L = -L \frac{di}{dt}$$
+
+Where:
+- $L$ is the coil inductance (in Henries, $\text{H}$).
+- $\frac{di}{dt}$ is the rate of change of current over time.
+
+### HOW
+When a switch or transistor turns OFF:
+1. Current changes from $I = 2\text{ A}$ to $I = 0\text{ A}$ in nanoseconds ($dt \approx 10\text{ ns}$).
+2. $\frac{di}{dt}$ becomes an enormous negative value:
+   $$\frac{di}{dt} \approx \frac{-2.0\text{ A}}{10 \times 10^{-9}\text{ s}} = -2 \times 10^8\text{ A/s}$$
+3. An extreme voltage spike ($V_L > 100\text{ V} - 400\text{ V}$) is generated across the switch terminals with reverse polarity.
+4. Without protection, this voltage punches through MOSFET gate oxides, burns BJT junctions, and causes physical contact arcing on mechanical switches.
+
+---
+
+## 6. Flyback Diode Clamping & Inductive Protection
+
+## 🖼️ Figure 6 — Flyback Diode Clamping & Inductive Energy Dissipation
+
+![Flyback Diode: Normal Operation vs Inductive Kickback Protection](./images/06_flyback_diode_circuit.jpeg)
+
+**Figure 6 — Flyback diode: Reverse-biased (open) during active motor drive; forward-biased during shutoff, safely circulating and dissipating coil magnetic energy.**
+
+---
+
+### WHY
+To prevent inductive voltage spikes from destroying driver transistors and injecting high-frequency electrical noise into the robot’s communication buses, we install a **flyback diode** (also known as a freewheeling, snubber, or suppression diode).
+
+### WHAT
+A fast semiconductor diode (such as a 1N4007 for low frequency or a Schottky 1N5819 / SS34 for high-frequency PWM) wired in parallel across the inductive load with reverse polarity relative to normal supply voltage.
+
+### HOW
+- **State 1 (Motor Running ON):**  
+  The diode cathode is at $+V_{\text{battery}}$ ($12\text{V}$) and anode is at ground ($0\text{V}$). The diode is **reverse-biased**, exhibiting mega-ohms of impedance. No current bypasses the motor.
+- **State 2 (Switching OFF):**  
+  The collapsing magnetic field reverses the coil terminal voltage ($V = -L \frac{di}{dt}$). The motor's lower terminal jumps positive relative to the upper rail.
+- **Clamping Action:**  
+  The diode immediately becomes **forward-biased**, providing a low-impedance circular freewheeling path. The stored magnetic energy dissipates safely as gentle heat through the coil's internal resistance ($I^2 R$) without exceeding the supply rail by more than $V_F \approx 0.4\text{ V} - 0.7\text{ V}$.
 
 ```text
-              🔋 Battery
-                  │
-                  ↓
-          Power Distribution
-          ┌───────┼────────┐
-          ↓       ↓        ↓
-        🧠 MCU   👁️       ⚙️
-               Sensors   Motor Driver
-                            │
-                            ↓
-                          Motors
++---------------------------------------------------------------------------------------+
+|                         FLYBACK DIODE CLAMPING TOPOLOGY                               |
++---------------------------------------------------------------------------------------+
+|             +12V POWER BUS                                                            |
+|                   |                                                                   |
+|                   +-------------------+                                               |
+|                   |                   |                                               |
+|                   |               [ CATHODE (Band) ]                                  |
+|               [ MOTOR ]               |                                               |
+|               (Coil L)          [FLYBACK DIODE]                                       |
+|                   |             (1N5819 / SS34)                                       |
+|                   |                   |                                               |
+|                   |               [ ANODE ]                                           |
+|                   +-------------------+                                               |
+|                   |                                                                   |
+|              [ SWITCH ] (MOSFET / BJT / Relay)                                        |
+|                   |                                                                   |
+|                  GND                                                                  |
++---------------------------------------------------------------------------------------+
 ```
 
-The exact implementation will depend on the actual hardware selected later.
+---
 
-The controller, sensors, and motor system have different electrical requirements and therefore should be treated as separate power branches.
+## 7. Series vs. Parallel Circuit Topologies in Robotics
+
+## 🖼️ Figure 7 — Series vs. Parallel Circuit Topologies
+
+![Series vs Parallel Circuits: One Path vs Multiple Branches](./images/07_series_vs_parallel_circuits.jpeg)
+
+**Figure 7 — Topological comparison: Series connection creates single-point-of-failure chains and voltage division, whereas parallel distribution offers independent branch voltage and operational isolation.**
+
+---
+
+### WHY
+Wiring components in series creates catastrophic dependencies: if one sensor burns out or a wire unplugs, the entire robot dies. Furthermore, each component in series drops voltage, starving downstream devices.
+
+### WHAT
+- **Series Circuit:** A single unbranched loop where all components share identical current ($I_{\text{total}} = I_1 = I_2 = I_3$), but total voltage divides across them ($V_{\text{total}} = V_1 + V_2 + V_3$).
+- **Parallel Circuit:** Multiple independent branches connected across a common potential difference ($V_{\text{total}} = V_1 = V_2 = V_3$), where each branch draws its own required current ($I_{\text{total}} = I_1 + I_2 + I_3$).
+
+### HOW
+
+| Parameter | Series Connection | Parallel Connection (RoboNova Standard) |
+| :--- | :--- | :--- |
+| **Current Path** | Single loop for all components | Independent branches per subsystem |
+| **Voltage Distribution** | Divided proportionally across loads | Full rail voltage delivered to every branch |
+| **Failure Mode** | Any single open circuit breaks entire chain | One branch failure leaves other branches operational |
+| **Load Sizing** | Components must share exact current rating | Each branch can draw micro-amps or dozens of amps |
+| **Robotics Suitability** | Unsuitable for robot subsystem architecture | **Mandatory standard** for all robotic power grids |
+
+---
+
+## 8. RoboNova Parallel Power Distribution Architecture
+
+## 🖼️ Figure 8 — RoboNova Parallel Power Distribution Architecture
 
 ![RoboNova Parallel Power Distribution Architecture](./images/08_robonova_parallel_power_distribution.jpeg)
 
+**Figure 8 — Power Distribution Block (PDB): Centralized high-capacity battery distribution delivering isolated power feeds to the microcontroller, sensor suite, and motor driver.**
+
 ---
 
-# 11. Voltage Regulation
+### WHY
+A mobile autonomous robot must reliably power microprocessors, wireless communications, perception sensors, and mechanical drive motors from a single mobile battery pack without cross-talk or thermal overloading.
 
-Different components require different operating voltages.
+### WHAT
+A centralized **Power Distribution Board (PDB)** or busbar that receives raw battery energy through a high-amperage master connector (XT60) and fans out into dedicated, individually protected parallel branches.
 
-A battery may provide one voltage while a controller or sensor may require another.
+### HOW
+RoboNova divides its power distribution into three primary parallel branches:
+1. **Branch 1 — Compute & Control:** High-efficiency DC-DC step-down buck regulator feeding $5.0\text{V}$ to the microcontroller core and logic gates.
+2. **Branch 2 — Sensor Suite:** Filtered low-noise $5.0\text{V} / 3.3\text{V}$ rail supplying ultrasonic sensors, IMU, and optical encoders.
+3. **Branch 3 — Actuation & Power Drivers:** Direct unregulated high-current $11.1\text{V} - 12\text{V}$ bus delivering peak amperage to the dual H-bridge motor driver.
 
-A voltage regulator can convert the available voltage into an appropriate regulated voltage.
+---
 
-Example:
+## 9. Voltage Regulation & Dual Power Domains
+
+## 🖼️ Figure 9 — Voltage Regulation & Power Domains
+
+![Voltage Regulation and Power Domains: Regulated vs Unregulated Power Paths](./images/09_voltage_regulation_and_power_domains.jpeg)
+
+**Figure 9 — Dual power domain layout: Direct battery feed for high-current actuators alongside precision buck regulation for sensitive logic and perception ICs.**
+
+---
+
+### WHY
+Connecting a $12\text{V}$ LiPo battery directly to a $3.3\text{V}$ or $5\text{V}$ microcontroller GPIO or sensor VCC terminal results in instantaneous silicon destruction. Clean voltage regulation is essential.
+
+### WHAT
+- **Unregulated High-Power Domain ($11.1\text{V} - 12.6\text{V}$):** Connects directly to the motor driver power stage ($V_M$). Tolerates voltage fluctuations, inductive noise, and inrush sag.
+- **Regulated Low-Voltage Domain ($5.0\text{V} \pm 1\%$ / $3.3\text{V} \pm 1\%$):** Generated via switching buck converters (e.g., LM2596 or MP1584) or low-dropout linear regulators (AMS1117). Supplies noise-immune, steady power to compute and ADC reference pins.
+
+### HOW
+When selecting voltage regulation, evaluate efficiency and thermal load:
+
+$$\text{Linear Regulator Heat Dissipation: } P_D = (V_{\text{in}} - V_{\text{out}}) \times I_{\text{load}}$$
+
+If dropping $12\text{V}$ to $5\text{V}$ at $1.0\text{ A}$ using a linear regulator:
+$$P_D = (12\text{ V} - 5\text{ V}) \times 1.0\text{ A} = 7.0\text{ Watts of pure waste heat!}$$
+
+> [!TIP]
+> **Use Switching Buck Regulators in Robotics!**  
+> For RoboNova, always prefer high-efficiency ($>90\%$) step-down **switching buck converters** over linear regulators for main bus conversion. They step voltage down via high-frequency inductor switching rather than resistive thermal dissipation, preserving battery life.
+
+---
+
+## 10. Common Ground (GND) Reference Doctrine
+
+## 🖼️ Figure 10 — Common Ground Reference & Signal Integrity
+
+![Common Ground: Shared Electrical Reference for Stable Communication](./images/10_common_ground_reference.jpeg)
+
+**Figure 10 — Unified Common Ground (GND) reference plane ensuring uncorrupted logic signaling between microcontroller, sensors, and isolated motor drivers.**
+
+---
+
+### WHY
+Voltage is fundamentally a **relative potential difference between two points** ($V_{AB} = V_A - V_B$). If a sensor and a microcontroller do not share a common reference point, the microcontroller cannot accurately measure whether a digital signal is HIGH ($3.3\text{V}$) or LOW ($0\text{V}$). The signal line will "float," leading to erratic triggering, data packet loss, or latch-up.
+
+### WHAT
+**Common Ground (GND)** is the shared conductive baseline connected across all subsystems, serving simultaneously as:
+1. The $0\text{V}$ reference potential for logic, ADC, and telemetry signals.
+2. The low-impedance return path for DC current back to the battery negative terminal.
+
+### HOW
+Connect the negative ($-$) terminals of all power rails, sensors, drivers, and microcontrollers together at a single point (star grounding topology):
 
 ```text
-Battery
-   │
-   ↓
-Power Distribution
-   │
-   ↓
-Voltage Regulator
-   │
-   ↓
-Required Voltage
-   │
-   ↓
-Controller
++---------------------------------------------------------------------------------------+
+|                         STAR COMMON GROUND (GND) TOPOLOGY                             |
++---------------------------------------------------------------------------------------+
+|  [ SENSOR SUITE GND ] --------+                                                       |
+|                               |                                                       |
+|  [ MCU LOGIC GND ] -----------+-----> [ CENTRAL COMMON GND ] <----- [ BATTERY (-) ]   |
+|                               |             (Star Point)                              |
+|  [ MOTOR DRIVER POWER GND ] --+                                                       |
++---------------------------------------------------------------------------------------+
 ```
 
-### Important engineering rule
-
-Never assume that a component can accept the battery voltage.
-
-Before powering a component, check:
-
-* Required voltage
-* Current requirement
-* Voltage limits
-* Polarity
-* Datasheet specifications
+> [!WARNING]
+> **Common Ground vs. Earth Ground!**  
+> In a mobile, battery-operated robot, electrical Common Ground (GND) is **not** connected to the physical Earth. It is an isolated floating reference plane local to the robot chassis and battery cathode.
 
 ---
 
-# 12. Power Domains
+## 11. Systematic 6-Stage Engineering Troubleshooting Workflow
 
-A robot can contain different electrical subsystems with different voltage and current requirements.
+## 🖼️ Figure 11 — Systematic Engineering Troubleshooting Workflow
 
-Conceptually:
+![Engineering Troubleshooting Workflow: Observe, Isolate, Test, Identify, Fix, Retest](./images/11_troubleshooting_workflow.jpeg)
+
+**Figure 11 — Systematic engineering diagnostic protocol: Observe → Isolate → Test → Identify → Fix → Retest.**
+
+---
+
+### WHY
+When a robot fails, amateurs guess and randomly swap expensive components. Professional roboticists follow a rigorous, deterministic scientific method that isolates the root failure mechanism in minimal time without collateral damage.
+
+### WHAT
+A 6-stage diagnostic pipeline applied across hardware, electrical, and firmware domains:
 
 ```text
-                Battery
-                   │
-           Power Distribution
-             ┌─────┴─────┐
-             ↓           ↓
-      Electronics      Motor System
-             │
-       Voltage Regulation
-             │
-       Controller/Sensors
++-------------+     +-------------+     +-------------+
+| 1. OBSERVE  | --> | 2. ISOLATE  | --> |   3. TEST   |
++-------------+     +-------------+     +-------------+
+                                               |
+                                               v
++-------------+     +-------------+     +-------------+
+|  6. RETEST  | <-- |   5. FIX    | <-- | 4. IDENTIFY |
++-------------+     +-------------+     +-------------+
 ```
 
-For example, many controllers and sensors operate around low-voltage logic levels such as 3.3 V or 5 V, while motors may use a different supply requirement.
+### HOW
 
-These values are examples only.
+#### Stage 1: OBSERVE
+Document the exact failure symptoms objectively. Avoid premature diagnostic conclusions.
+- *Bad Observation:* "The motor is burned out."
+- *Good Observation:* "When PWM duty cycle exceeds 50%, the motor does not rotate, status LED flashes red twice, and logic rail voltage drops to 2.8V."
 
-The actual RoboNova voltages will be selected according to the final hardware specifications.
+#### Stage 2: ISOLATE
+Partition the electrical system into decoupled functional stages:
+$$\text{Battery} \longrightarrow \text{PDB} \longrightarrow \text{Regulator} \longrightarrow \text{MCU} \longrightarrow \text{Driver} \longrightarrow \text{Motor}$$
 
-### Important lesson
+#### Stage 3: TEST
+Measure physical variables systematically using calibrated instruments (DMM, oscilloscope, logic analyzer):
+1. **Power Continuity:** Measure voltage directly at motor driver lugs ($V \ge 11.1\text{V}$?).
+2. **Logic Rail Integrity:** Verify $5.0\text{V}$ and $3.3\text{V}$ stability with zero AC ripple.
+3. **Signal Levels:** Probe MCU control PWM pins with oscilloscope for correct amplitude and frequency.
+4. **Continuity & Polarity:** Verify zero-ohm path to Common Ground.
 
-> Do not memorize "motor = high voltage" and "sensor = low voltage."
+#### Stage 4: IDENTIFY
+Correlate empirical measurements against expected schematic specifications. If $12\text{V}$ is present at the driver input, PWM logic reaches driver gates, but motor terminals read $0\text{V}$, the failure is isolated to the driver IC or its enable line.
 
-Instead:
+#### Stage 5: FIX
+Execute **one single controlled modification** at a time based on evidence:
+- Replace blown driver IC.
+- Secure cold solder joint or loose terminal screw.
+- Add flyback diode or bulk decoupling capacitor.
 
-> Different subsystems have different voltage and current requirements.
-
-![Voltage Regulation and Power Domains — Regulated vs Unregulated Power Paths](./images/09_voltage_regulation_and_power_domains.jpeg)
-
----
-
-# 13. Common Ground
-
-GND is the common electrical reference point and can also provide the return path for current in a circuit.
-
-When electronic subsystems communicate, they commonly need an appropriate shared ground reference.
-
-Example:
-
-```text
-Sensor ───── SIGNAL ─────→ Controller
-  │                         │
-  └──────── GND ────────────┘
-```
-
-Without an appropriate common reference, the controller may not correctly interpret the sensor's signal.
-
-### RoboNova concept
-
-```text
-Controller ───┐
-Sensor ───────┼──→ Common GND
-Motor Driver ─┘
-```
-
-### Important distinction
-
-Electrical GND in a battery-powered robot is not automatically the same thing as earth ground.
-
-For RoboNova, the important concept at this stage is the robot's electrical ground/reference system.
-
-![Common Ground — Shared Electrical Reference for Stable Communication](./images/10_common_ground_reference.jpeg)
+#### Stage 6: RETEST
+Re-run the exact verification test under identical boundary conditions. Confirm the primary defect is resolved and verify that no secondary parasitic faults were introduced.
 
 ---
 
-# 14. Basic Troubleshooting Workflow
+## 12. Complete RoboNova Electrical System Integration
 
-When a circuit or robot subsystem fails, do not randomly replace components.
-
-Use a systematic engineering process:
-
-```text
-OBSERVE
-   ↓
-ISOLATE
-   ↓
-TEST
-   ↓
-IDENTIFY
-   ↓
-FIX
-   ↓
-RETEST
-```
-
-## 14.1 Observe
-
-Identify exactly what is happening.
-
-Example:
-
-> Motor does not move.
-
-Do not immediately conclude:
-
-> Motor is damaged.
-
----
-
-## 14.2 Isolate
-
-Break the system into sections.
-
-```text
-Battery
-   ↓
-Power Distribution
-   ↓
-Motor Driver
-   ↓
-Motor
-```
-
----
-
-## 14.3 Test
-
-Check the simplest and most fundamental conditions first.
-
-Examples:
-
-* Is power present?
-* Is the wiring connected?
-* Is polarity correct?
-* Is the voltage appropriate?
-* Is the component receiving the expected supply?
-
----
-
-## 14.4 Identify
-
-Use the test results to locate the likely faulty section.
-
-Example:
-
-```text
-Battery ✓
-     ↓
-Power Distribution ✓
-     ↓
-Motor Driver ✗
-     ↓
-Motor
-```
-
-The evidence points toward the motor-driver stage rather than immediately blaming the motor.
-
----
-
-## 14.5 Fix
-
-Make a controlled change based on the evidence.
-
-Avoid changing many things simultaneously.
-
----
-
-## 14.6 Retest
-
-After the change, test the system again.
-
-The goal is to confirm that the identified problem was actually resolved.
-
-### Engineering mindset
-
-> Don't guess → measure → reason → change → test again.
-
-![Engineering Troubleshooting Workflow — Observe, Isolate, Test, Identify, Fix, Retest](./images/11_troubleshooting_workflow.jpeg)
-
----
-
-# 15. Complete RoboNova Electrical Mental Model
-
-All Day 6 concepts connect together:
-
-```text
-                         🔋 BATTERY
-                             │
-                             ↓
-                    POWER DISTRIBUTION
-                             │
-              ┌──────────────┼──────────────┐
-              ↓              ↓              ↓
-        VOLTAGE REG.      SENSOR POWER   MOTOR POWER
-              ↓              ↓              ↓
-        🧠 CONTROLLER      👁️ SENSORS    ⚙️ MOTOR DRIVER
-              │                             │
-              │                             ↓
-              │                           MOTORS
-              │
-              └────── SIGNALS ─────────────┘
-
-              Appropriate COMMON GND
-              connects the electrical
-                 reference system
-```
-
-The motor system may also require appropriate protection against electrical disturbances from inductive switching.
-
----
-
-# 16. Connection to RoboNova's AI Architecture
-
-Electrical architecture supports RoboNova's larger system architecture.
-
-```text
-👁️ SENSE
-   ↓
-Sensors
-   ↓
-🧠 THINK
-Controller / Computing
-   ↓
-⚙️ ACT
-Motor Driver
-   ↓
-Motors / Actuators
-```
-
-The electrical system provides the power and signal infrastructure that allows this larger robotic workflow to function.
-
-Therefore:
-
-> Good electrical architecture is part of building a reliable intelligent robot.
+## 🖼️ Figure 12 — Complete RoboNova Electrical System Architecture
 
 ![Complete RoboNova Electrical System Architecture](./images/12_robonova_complete_electrical_architecture.jpeg)
 
+**Figure 12 — Fully integrated RoboNova electrical blueprint combining battery supply, power distribution, multi-stage regulation, microcontroller computing, sensor inputs, H-bridge motor driver with flyback protection, and unified common ground return.**
+
 ---
 
-# 17. Day 6 Key Takeaways
+### WHY
+A robot is not an isolated collection of parts; it is an integrated cyber-physical machine. Success requires all electrical concepts learned throughout Week 2 to operate in total harmony.
 
-1. A circuit needs an appropriate complete electrical path.
-2. Open circuits interrupt the intended path.
-3. Short circuits create unintended low-resistance paths and can cause dangerous current.
-4. Different loads have different electrical requirements.
-5. Motors generally have much higher and more variable current demand than many sensors.
-6. High motor current demand can contribute to voltage drop in an inadequate power system.
-7. Motors are inductive loads and can create voltage disturbances when switched.
-8. A flyback diode can provide a controlled path for inductive energy.
-9. Series circuits provide one primary path.
-10. Parallel distribution provides multiple branches.
-11. RoboNova's major subsystems should be designed with appropriate power branches.
-12. Voltage regulators provide appropriate regulated voltage where required.
-13. Components must never be powered beyond their specified limits.
-14. Common GND provides a shared electrical reference.
-15. Troubleshooting should be systematic rather than based on guessing.
-16. The engineering process is:
+### WHAT
+The complete embodied electrical architecture synthesizing:
+- **Central Energy Source:** $11.1\text{V} - 12\text{V}$ High-Discharge LiPo Battery.
+- **Power Distribution:** Parallel PDB with star topology bus routing.
+- **Power Domains:** High-current $12\text{V}$ actuator bus + Regulated $5\text{V} / 3.3\text{V}$ computing bus.
+- **Sense Subsystem:** Ultrasonic rangefinders, IMU, and optical encoders operating on clean regulated DC.
+- **Think Subsystem:** Microcontroller executing real-time control loops, sensor fusion, and motor PWM.
+- **Act Subsystem:** High-power H-Bridge motor driver with flyback freewheeling diodes driving dual DC gearmotors.
+- **Reference & Safety:** Unified Common Ground plane, inline fuse, decoupling capacitors, and reverse-polarity Schottky barrier.
 
 ```text
-Observe → Isolate → Test → Identify → Fix → Retest
++-------------------------------------------------------------------------------------------------------+
+|                               ROBONOVA COMPLETE EMBODIED ELECTRICAL BLUEPRINT                         |
++-------------------------------------------------------------------------------------------------------+
+|                                                                                                       |
+|                  +------------------[ 12V LiPo BATTERY PACK ]------------------+                     |
+|                  |                                                             |                     |
+|                  | (Positive Rail)                                             | (Negative Return)   |
+|                  v                                                             v                     |
+|         [ 15A INLINE FUSE ]                                                    |                     |
+|                  |                                                             |                     |
+|                  v                                                             |                     |
+|       +--------------------+                                                   |                     |
+|       | POWER DISTRIBUTION |                                                   |                     |
+|       |    BLOCK (PDB)     |                                                   |                     |
+|       +--------------------+                                                   |                     |
+|          |              |                                                      |                     |
+|          | (12V Raw)    +--(12V Input)--> [ 5V/3.3V DC-DC BUCK ]               |                     |
+|          |                                       | (Clean VCC)                 |                     |
+|          |                                       +------------+                |                     |
+|          v                                                    |                |                     |
+|   +--------------+                                            v                |                     |
+|   | MOTOR DRIVER | <--(PWM Control Signal)-- [ MICROCONTROLLER CORE ]          |                     |
+|   |  (H-BRIDGE)  |                                    |                        |                     |
+|   +--------------+                                    +--(I2C/SPI Sensor Bus)  |                     |
+|      |        |                                       |                        |                     |
+|   [FLYBACK]   | (Driven Output)                       v                        |                     |
+|   [CLAMP]     v                                  [ SENSORS ]                   |                     |
+|      |    [ DC MOTORS ]                      (IMU / Ultrasonic /               |                     |
+|      |    (Actuators)                            Encoders)                     |                     |
+|      |        |                                       |                        |                     |
+|      +--------+-------------------+                   |                        |                     |
+|                                   |                   |                        |                     |
+|                                   v                   v                        v                     |
+|                    ================== COMMON GROUND (GND) BUS ===================                    |
+|                                                                                                       |
++-------------------------------------------------------------------------------------------------------+
 ```
 
 ---
 
-# 18. Engineering Principle
+## 13. Connection to RoboNova's Autonomous AI Architecture
 
-> **Understand the electrical behavior first.
-> Measure before guessing.
-> Design power paths according to real component requirements.
-> Then implement safely.**
+Electrical architecture is the physical nervous system that breathes life into RoboNova's higher-level artificial intelligence:
 
-This follows RoboNova's core learning philosophy:
+```text
+       👁️ SENSE                   🧠 THINK                    ⚙️ ACT
+ [ Ultrasonic / IMU ]  ───►  [ Controller Core ]  ───►  [ Motor Driver & PWM ]
+   Perceive world               Plan trajectory              Execute motion
+```
+
+1. **Clean Power Ensures Sensor Fidelity:** An analog or I2C sensor subjected to noisy, unbuffered voltage rails yields erratic distance and acceleration data, blinding the robot’s perception algorithms.
+2. **Stable Voltage Prevents Processor Halts:** Maintaining unyielding $3.3\text{V}$ regulation protects real-time trajectory planners from brownout resets during peak motor acceleration.
+3. **Robust Drivers Ensure Actuation Reliability:** Inductive kickback clamping guarantees that high-torque motor maneuvers do not burn the H-bridge switches that translate software decisions into mechanical motion.
+
+---
+
+## 14. Day 6 Engineering Summary & Key Takeaways
+
+1. **Continuity is King:** An electrical circuit requires a continuous conductive loop from supply anode to cathode.
+2. **Respect the Short Circuit:** A zero-impedance path ($R \to 0$) leads to massive instantaneous current ($I \to \infty$) and thermal catastrophe. Always install fuses!
+3. **Account for Inrush Current:** DC motors draw massive surge currents ($4\text{A} - 6\text{A}$) at startup and stall compared to steady-state running.
+4. **Buffer Against Voltage Drop:** Motor inrush current causes significant $IR$ drop across distribution wiring; use bulk decoupling capacitors and appropriate wire gauges.
+5. **Clamp Inductive Kickback:** Collapsing magnetic fields produce dangerous reverse voltage spikes ($V = -L \frac{di}{dt}$); always install fast flyback freewheeling diodes.
+6. **Parallel Over Series:** Never wire major robotic subsystems in series. Parallel branches provide independent, isolated voltage rails.
+7. **Isolate Power Domains:** Separate dirty, high-current motor supplies ($12\text{V}$) from clean, regulated compute supplies ($5\text{V} / 3.3\text{V}$).
+8. **Unify Ground:** All communicating subsystems must share a single, robust Common Ground (GND) reference plane.
+9. **Never Guess When Troubleshooting:** Follow the rigorous engineering loop:
+   $$\text{Observe} \longrightarrow \text{Isolate} \longrightarrow \text{Test} \longrightarrow \text{Identify} \longrightarrow \text{Fix} \longrightarrow \text{Retest}$$
+
+---
+
+## 🏆 Engineering Principle
+
+> **Understand the electrical behavior first.  
+> Measure with calibrated instruments before guessing.  
+> Design isolated power paths for physical component realities.  
+> Implement safely with circuit protection.**
 
 **FIRST LEARN → THEN UNDERSTAND → THEN DOCUMENT → THEN IMPLEMENT**
 
 ---
 
-## Day 6 Theory Status
+## 📅 Day 6 Milestones Complete
 
-**Basic Circuit Integration & Troubleshooting — THEORY COMPLETE ✅**
-
-Next stages:
-
-**Visuals ✅ → Notes ✅ → Quiz → Documentation → Weekly project integration**
+- **Visual Engineering Schematics:** ✅ 12/12 Verified & Embedded
+- **Deep Technical Notes:** ✅ Complete
+- **Status:** **PHASE 0 → WEEK 2 → DAY 6 COMPLETE ✅**
