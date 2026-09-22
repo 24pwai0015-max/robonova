@@ -1,0 +1,319 @@
+@import "tailwindcss";
+
+/* ============================================
+   ROBONOVA DESIGN SYSTEM
+   Engineering Transparency & Hard-Precision Lab
+   ============================================ */
+
+:root {
+  /* Surfaces & Canvas — Deep Olive Lab aesthetic */
+  --bg-primary: #0c0f0a;
+  --bg-surface: #141812;
+  --bg-surface-dim: #10140e;
+  --bg-surface-bright: #364230;
+  --bg-surface-lowest: #080a07;
+  --bg-surface-low: #182015;
+  --bg-surface-container: #1e271a;
+  --bg-surface-high: #263321;
+  --bg-surface-highest: #32432c;
+
+  /* Borders & Outlines */
+  --border: #283424;
+  --outline: #8c9b85;
+  --outline-variant: #43513e;
+  --border-accent: rgba(158, 198, 68, 0.35);
+
+  /* Typography — Crisp High-Contrast White & Sage */
+  --text-primary: #ffffff;
+  --text-on-surface: #f2f5ef;
+  --text-secondary: #c5d0bf;
+  --text-tertiary: #8f9e87;
+
+  /* Accents & Pulses — Laser Olive & Crisp White */
+  --primary: #ffffff;
+  --on-primary: #0c0f0a;
+  --accent: #9ec644;
+  --accent-dim: rgba(158, 198, 68, 0.2);
+  --secondary: #b8db6e;
+  --secondary-container: #7a9c30;
+
+  /* Status Tokens */
+  --status-completed: #9ec644;
+  --status-current: #ffffff;
+  --status-upcoming: #43513e;
+
+  /* Font Families */
+  --font-montserrat: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-on-surface);
+
+  --color-bg-primary: var(--bg-primary);
+  --color-surface: var(--bg-surface);
+  --color-surface-low: var(--bg-surface-low);
+  --color-surface-container: var(--bg-surface-container);
+  --color-surface-high: var(--bg-surface-high);
+
+  --color-border-default: var(--border);
+  --color-outline-variant: var(--outline-variant);
+  --color-border-accent: var(--border-accent);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-secondary: var(--secondary);
+
+  --color-status-completed: var(--status-completed);
+  --color-status-current: var(--status-current);
+  --color-status-upcoming: var(--status-upcoming);
+
+  --font-headline: var(--font-montserrat);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-mono);
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-on-surface);
+  font-family: var(--font-inter), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--outline-variant);
+}
+
+/* Selection */
+::selection {
+  background: var(--accent-dim);
+  color: #ffffff;
+}
+
+/* ============================================
+   TYPOGRAPHY SPECIFICATION
+   ============================================ */
+
+.font-headline {
+  font-family: var(--font-montserrat), sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+.font-sans {
+  font-family: var(--font-inter), sans-serif;
+}
+
+.heading-xl {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(2.5rem, 5.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.heading-lg {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.heading-md {
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.label-mono {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.label-caps {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* ============================================
+   GLASS & CONTAINER ELEVATION
+   ============================================ */
+
+.glass-card {
+  background: rgba(20, 24, 18, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.glass-card-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card-hover:hover {
+  border-color: rgba(158, 198, 68, 0.45);
+  box-shadow: 0 0 20px rgba(158, 198, 68, 0.12);
+}
+
+/* ============================================
+   ENGINEERING LINES & GRID PATTERNS
+   ============================================ */
+
+.engineering-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border) 15%,
+    rgba(158, 198, 68, 0.4) 50%,
+    var(--border) 85%,
+    transparent 100%
+  );
+}
+
+.engineering-line-vertical {
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--border) 15%,
+    rgba(158, 198, 68, 0.4) 50%,
+    var(--border) 85%,
+    transparent 100%
+  );
+}
+
+.grid-pattern {
+  background-image:
+    linear-gradient(rgba(40, 52, 36, 0.45) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(40, 52, 36, 0.45) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.grid-pattern-fine {
+  background-image:
+    linear-gradient(rgba(40, 52, 36, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(40, 52, 36, 0.3) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.grid-fade {
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* ============================================
+   SECTION SPACING & RHYTHM (4px multiples)
+   ============================================ */
+
+.section-padding {
+  padding-top: clamp(4rem, 8vw, 7.5rem);
+  padding-bottom: clamp(4rem, 8vw, 7.5rem);
+}
+
+.container-width {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 4vw, 2rem);
+  padding-right: clamp(1rem, 4vw, 2rem);
+}
+
+/* ============================================
+   CUSTOM ANIMATIONS
+   ============================================ */
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 4px var(--accent), 0 0 8px var(--accent-dim);
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 8px var(--accent), 0 0 16px var(--accent-dim);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}

@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" height="100%">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#07080a"/>
+      <stop offset="50%" stop-color="#0d0e12"/>
+      <stop offset="85%" stop-color="#14110b"/>
+      <stop offset="100%" stop-color="#090806"/>
+    </linearGradient>
+
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb000" stop-opacity="0.18"/>
+      <stop offset="40%" stop-color="#d97706" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#07080a" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="amberGold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+
+    <linearGradient id="headlightBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffb000" stop-opacity="0.8"/>
+      <stop offset="30%" stop-color="#f59e0b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="underglowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#ffb000" stop-opacity="0.6"/>
+      <stop offset="80%" stop-color="#ffb000" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="gridFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffb000" stop-opacity="0.02"/>
+      <stop offset="30%" stop-color="#ffb000" stop-opacity="0.12"/>
+      <stop offset="70%" stop-color="#ffb000" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#ffb000" stop-opacity="0.05"/>
+    </linearGradient>
+
+    <linearGradient id="roadLane" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffb000" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#ffb000" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#ffb000" stop-opacity="0.1"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur1"/>
+      <feGaussianBlur stdDeviation="7" result="blur2"/>
+      <feMerge>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="highGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Reusable Tesla Robotic Car Definition -->
+    <g id="teslaCar">
+      <!-- Underglow -->
+      <ellipse cx="65" cy="40" rx="75" ry="8" fill="url(#underglowGrad)">
+        <animate attributeName="opacity" values="0.6;0.9;0.6" dur="2s" repeatCount="indefinite"/>
+      </ellipse>
+
+      <!-- Headlight Projection Beam -->
+      <polygon points="135,26 260,10 275,48 135,36" fill="url(#headlightBeam)">
+        <animate attributeName="opacity" values="0.75;0.95;0.75" dur="1.8s" repeatCount="indefinite"/>
+      </polygon>
+
+      <!-- Forward Autonomous Sensor / LiDAR Arc Cone -->
+      <path d="M 135,22 Q 185,15 220,5 Q 235,25 210,45 Z" fill="none" stroke="#fbbf24" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.45">
+        <animate attributeName="opacity" values="0.2;0.6;0.2" dur="1.2s" repeatCount="indefinite"/>
+      </path>
+
+      <!-- Main Chassis: Angular Stealth Cybertruck / Cybercab Geometry -->
+      <!-- Shadow Underbody -->
+      <polygon points="12,38 128,38 124,42 16,42" fill="#050608"/>
+      <!-- Lower Body Sill -->
+      <polygon points="14,35 128,35 136,28 132,38 10,38" fill="#15171e" stroke="#252834" stroke-width="0.7"/>
+      <!-- Main Angular Body (Tesla Cybertruck/Cybercab Apex wedge) -->
+      <polygon points="8,33 30,22 68,14 116,23 134,26 136,32 10,35" fill="#1f232d" stroke="#f59e0b" stroke-width="0.75"/>
+      <!-- Dark Lower Trim Panel -->
+      <polygon points="20,33 65,30 115,31 126,34 16,35" fill="#12141a"/>
+
+      <!-- Stealth Cabin / Tinted Glass Canopy -->
+      <polygon points="34,22 66,15 106,23 100,28 38,28" fill="#090b10" stroke="#ffb000" stroke-width="0.6" stroke-opacity="0.5"/>
+      <!-- Glass reflection glint -->
+      <polygon points="46,21 65,16 78,21 54,27" fill="#ffffff" opacity="0.08"/>
+
+      <!-- Front Continuous Amber Lightbar (Signature Tesla Cybertruck/Cybercab style) -->
+      <polygon points="130,25 137,27 136,30 129,28" fill="#fffbeb" filter="url(#neonGlow)"/>
+      <line x1="126" y1="26" x2="137" y2="28" stroke="#ffb000" stroke-width="2.2" filter="url(#highGlow)"/>
+      <circle cx="136" cy="28" r="1.5" fill="#ffffff"/>
+
+      <!-- Rear Kinetic Red/Amber Tail Light Ribbon -->
+      <line x1="8" y1="32" x2="14" y2="29" stroke="#ef4444" stroke-width="1.8" filter="url(#neonGlow)"/>
+      <circle cx="9" cy="32" r="1.2" fill="#f87171"/>
+
+      <!-- Roof LiDAR / Autonomous Perception Unit -->
+      <rect x="63" y="11" width="10" height="3.5" rx="1.5" fill="#111319" stroke="#fbbf24" stroke-width="0.7"/>
+      <circle cx="68" cy="12.5" r="1.2" fill="#ffb000" filter="url(#neonGlow)">
+        <animate attributeName="opacity" values="1;0.2;1" dur="0.8s" repeatCount="indefinite"/>
+      </circle>
+      <!-- LiDAR Pulse Waves -->
+      <circle cx="68" cy="12" r="4" fill="none" stroke="#fbbf24" stroke-width="0.6" opacity="0.6">
+        <animate attributeName="r" values="3;9;14" dur="1.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.8;0.3;0" dur="1.5s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- Robotic Wheels (Aerodynamic Cyber Disc Wheels with Amber Neon Rings) -->
+      <!-- Rear Wheel -->
+      <g transform="translate(36, 36)">
+        <circle cx="0" cy="0" r="10" fill="#0a0c10" stroke="#333845" stroke-width="1.2"/>
+        <circle cx="0" cy="0" r="7.5" fill="#181a22"/>
+        <circle cx="0" cy="0" r="5" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.7s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="0" cy="0" r="2.2" fill="#ffb000"/>
+      </g>
+
+      <!-- Front Wheel -->
+      <g transform="translate(108, 36)">
+        <circle cx="0" cy="0" r="10" fill="#0a0c10" stroke="#333845" stroke-width="1.2"/>
+        <circle cx="0" cy="0" r="7.5" fill="#181a22"/>
+        <circle cx="0" cy="0" r="5" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3">
+          <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.7s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="0" cy="0" r="2.2" fill="#ffb000"/>
+      </g>
+
+      <!-- Side Accent Cyber Line -->
+      <line x1="38" y1="28" x2="105" y2="28" stroke="#f59e0b" stroke-width="0.7" opacity="0.65"/>
+    </g>
+  </defs>
+
+  <style>
+    .mono-font { font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace; }
+    .title-font { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 900; letter-spacing: 0.22em; }
+    .hud-label { font-size: 10px; fill: #fbbf24; letter-spacing: 0.14em; }
+    .hud-val { font-size: 11px; fill: #ffffff; font-weight: bold; }
+    .grid-line { stroke: #d97706; stroke-width: 0.6; opacity: 0.18; }
+    .circuit-trace { stroke: #f59e0b; stroke-width: 1; fill: none; opacity: 0.35; }
+  </style>
+
+  <!-- 1. Background Void -->
+  <rect width="1200" height="420" fill="url(#bgGrad)"/>
+  <rect width="1200" height="420" fill="url(#centerGlow)"/>
+
+  <!-- 2. Ambient Cyber Grid Floor (Receding Runway Perspective) -->
+  <g id="cyberGrid" transform="translate(0, 240)">
+    <!-- Perspective Runway Lines converging towards horizon (600, -60) -->
+    <line x1="600" y1="-50" x2="-200" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="-50" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="100" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="250" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="400" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="520" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="680" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="800" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="950" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="1100" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="1250" y2="180" class="grid-line"/>
+    <line x1="600" y1="-50" x2="1400" y2="180" class="grid-line"/>
+
+    <!-- Horizontal Latitude Grids with Depth Fading -->
+    <line x1="0" y1="5" x2="1200" y2="5" stroke="#f59e0b" stroke-width="0.8" opacity="0.15"/>
+    <line x1="0" y1="25" x2="1200" y2="25" stroke="#f59e0b" stroke-width="0.8" opacity="0.2"/>
+    <line x1="0" y1="55" x2="1200" y2="55" stroke="#f59e0b" stroke-width="1.0" opacity="0.25"/>
+    <line x1="0" y1="95" x2="1200" y2="95" stroke="#f59e0b" stroke-width="1.2" opacity="0.32"/>
+    <line x1="0" y1="145" x2="1200" y2="145" stroke="#f59e0b" stroke-width="1.5" opacity="0.4"/>
+
+    <!-- Animated Glowing Floor Light Pulses traveling down grid -->
+    <line x1="200" y1="95" x2="1000" y2="95" stroke="url(#roadLane)" stroke-width="2.5">
+      <animate attributeName="opacity" values="0.3;0.8;0.3" dur="2.4s" repeatCount="indefinite"/>
+    </line>
+    <line x1="100" y1="145" x2="1100" y2="145" stroke="url(#roadLane)" stroke-width="3">
+      <animate attributeName="opacity" values="0.5;1;0.5" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+  </g>
+
+  <!-- 3. Upper Circuit Traces & Telemetry System -->
+  <g id="circuitTraces">
+    <!-- Top Left Bus -->
+    <path d="M 0,35 L 180,35 L 220,75 L 340,75" class="circuit-trace"/>
+    <circle cx="340" cy="75" r="2.5" fill="#f59e0b" opacity="0.8"/>
+    <!-- Animated Data Packet 1 -->
+    <circle r="3" fill="#ffb000" filter="url(#neonGlow)">
+      <animateMotion path="M 0,35 L 180,35 L 220,75 L 340,75" dur="3.5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" dur="3.5s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Top Right Bus -->
+    <path d="M 1200,35 L 1020,35 L 980,75 L 860,75" class="circuit-trace"/>
+    <circle cx="860" cy="75" r="2.5" fill="#f59e0b" opacity="0.8"/>
+    <!-- Animated Data Packet 2 -->
+    <circle r="3" fill="#ffb000" filter="url(#neonGlow)">
+      <animateMotion path="M 1200,35 L 1020,35 L 980,75 L 860,75" dur="3.8s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;1;1;0" dur="3.8s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Side Brackets & Micro Details -->
+    <path d="M 30,50 L 30,120 L 45,135" stroke="#f59e0b" stroke-width="1.2" fill="none" opacity="0.4"/>
+    <path d="M 1170,50 L 1170,120 L 1155,135" stroke="#f59e0b" stroke-width="1.2" fill="none" opacity="0.4"/>
+  </g>
+
+  <!-- 4. HUD Telemetry Corners -->
+  <g id="hudPanels" class="mono-font">
+    <!-- Top Left Telemetry Block -->
+    <g transform="translate(45, 45)">
+      <rect x="0" y="0" width="170" height="42" rx="3" fill="#0d0f15" fill-opacity="0.85" stroke="#f59e0b" stroke-width="0.75"/>
+      <circle cx="14" cy="16" r="4" fill="#10b981" filter="url(#neonGlow)">
+        <animate attributeName="opacity" values="1;0.4;1" dur="1.5s" repeatCount="indefinite"/>
+      </circle>
+      <text x="26" y="19" class="hud-label" font-weight="bold">SYSTEM STATUS</text>
+      <text x="14" y="34" class="hud-val" font-size="10px" fill="#f59e0b">FSD FLEET ACTIVE</text>
+    </g>
+
+    <!-- Top Center Micro HUD Pill -->
+    <g transform="translate(480, 22)">
+      <rect x="0" y="0" width="240" height="24" rx="12" fill="#12141c" stroke="#f59e0b" stroke-width="0.8" opacity="0.85"/>
+      <circle cx="18" cy="12" r="3.5" fill="#f59e0b">
+        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" repeatCount="indefinite"/>
+      </circle>
+      <text x="32" y="16" class="mono-font" font-size="10px" fill="#fbbf24" letter-spacing="0.16em">AUTONOMOUS SYS // 0xROBO</text>
+    </g>
+
+    <!-- Top Right Telemetry Block -->
+    <g transform="translate(985, 45)">
+      <rect x="0" y="0" width="170" height="42" rx="3" fill="#0d0f15" fill-opacity="0.85" stroke="#f59e0b" stroke-width="0.75"/>
+      <text x="14" y="17" class="hud-label">VOLTAGE DOMAIN</text>
+      <text x="14" y="33" class="hud-val" font-size="10px" fill="#fbbf24">12V MOTORS • 5V/3V MCU</text>
+    </g>
+  </g>
+
+  <!-- 5. Main Hero Branding & Typography -->
+  <g id="heroTitle" transform="translate(600, 140)" text-anchor="middle">
+    <!-- Subtitle pill above -->
+    <text y="-42" class="mono-font" font-size="11" fill="#f59e0b" letter-spacing="0.32em" font-weight="600">
+      PHASE 0: FOUNDATION // AI ROBOTICS INITIATIVE
+    </text>
+
+    <!-- Main Glowing Title: ROBONOVA -->
+    <text y="10" class="title-font" font-size="62" fill="#ffffff" filter="url(#highGlow)">ROBONOVA</text>
+    <text y="10" class="title-font" font-size="62" fill="url(#amberGold)">ROBONOVA</text>
+
+    <!-- Tagline below -->
+    <text y="42" class="mono-font" font-size="12" fill="#9ca3af" letter-spacing="0.28em">
+      BUILDING INTELLIGENT MACHINES • FROM BREADBOARDS TO AUTONOMY
+    </text>
+
+    <!-- Micro Badges Ribbon -->
+    <g transform="translate(0, 64)">
+      <!-- Badge 1 -->
+      <rect x="-240" y="0" width="145" height="20" rx="3" fill="#13151d" stroke="#f59e0b" stroke-width="0.6"/>
+      <text x="-167" y="14" class="mono-font" font-size="9" fill="#fbbf24" letter-spacing="0.1em">CIRCUIT INTEGRATION</text>
+
+      <!-- Badge 2 -->
+      <rect x="-80" y="0" width="160" height="20" rx="3" fill="#13151d" stroke="#f59e0b" stroke-width="0.6"/>
+      <text x="0" y="14" class="mono-font" font-size="9" fill="#fbbf24" letter-spacing="0.1em">POWER DISTRIBUTION</text>
+
+      <!-- Badge 3 -->
+      <rect x="95" y="0" width="145" height="20" rx="3" fill="#13151d" stroke="#f59e0b" stroke-width="0.6"/>
+      <text x="167" y="14" class="mono-font" font-size="9" fill="#fbbf24" letter-spacing="0.1em">COMMON REFERENCE</text>
+    </g>
+  </g>
+
+  <!-- 6. ANIMATED FLEET OF SMALL TESLA ROBOTIC AUTONOMOUS CARS -->
+
+  <!-- CAR 3: Background Lane (Smallest, cruising steadily at y=260) -->
+  <g id="fleetCar3">
+    <use href="#teslaCar" transform="scale(0.55)"/>
+    <animateTransform 
+      attributeName="transform" 
+      type="translate" 
+      values="-150, 252; 1250, 252" 
+      dur="12s" 
+      repeatCount="indefinite"/>
+  </g>
+
+  <!-- CAR 2: Middle Lane (Medium size, swift interceptor at y=295) -->
+  <g id="fleetCar2">
+    <use href="#teslaCar" transform="scale(0.75)"/>
+    <animateTransform 
+      attributeName="transform" 
+      type="translate" 
+      values="-220, 290; 1300, 290" 
+      dur="8.5s" 
+      repeatCount="indefinite"
+      begin="-3s"/>
+  </g>
+
+  <!-- CAR 1: Foreground Lane (Largest, hero Tesla Cyber-Rover cruising majestically at y=340) -->
+  <g id="fleetCar1">
+    <use href="#teslaCar" transform="scale(1.0)"/>
+    <animateTransform 
+      attributeName="transform" 
+      type="translate" 
+      values="-280, 335; 1350, 335" 
+      dur="6.8s" 
+      repeatCount="indefinite"
+      begin="-1.2s"/>
+  </g>
+
+  <!-- Autonomous Scout Drone Escort hovering above Car 1 -->
+  <g id="escortDrone">
+    <g transform="translate(0, 0)">
+      <ellipse cx="0" cy="0" rx="9" ry="3.5" fill="#131620" stroke="#f59e0b" stroke-width="0.8"/>
+      <circle cx="0" cy="0" r="2" fill="#ffb000" filter="url(#neonGlow)"/>
+      <line x1="-12" y1="0" x2="12" y2="0" stroke="#f59e0b" stroke-width="0.6"/>
+      <line x1="0" y1="2" x2="0" y2="8" stroke="#fbbf24" stroke-width="0.7" stroke-dasharray="2,2"/>
+    </g>
+    <animateTransform 
+      attributeName="transform" 
+      type="translate" 
+      values="-200, 310; 1400, 310" 
+      dur="6.8s" 
+      repeatCount="indefinite"
+      begin="-1.2s"/>
+  </g>
+
+  <!-- 7. Foreground Cinematic Cyber Borders -->
+  <rect x="0" y="0" width="1200" height="420" fill="none" stroke="#f59e0b" stroke-width="1" opacity="0.25"/>
+  <rect x="4" y="4" width="1192" height="412" fill="none" stroke="#f59e0b" stroke-width="0.5" opacity="0.15"/>
+
+  <!-- High-Tech Corner Crosshairs -->
+  <g stroke="#f59e0b" stroke-width="1.2" opacity="0.65">
+    <!-- Top Left -->
+    <path d="M 12,24 L 24,24 M 24,12 L 24,24"/>
+    <!-- Top Right -->
+    <path d="M 1188,24 L 1176,24 M 1176,12 L 1176,24"/>
+    <!-- Bottom Left -->
+    <path d="M 12,396 L 24,396 M 24,408 L 24,396"/>
+    <!-- Bottom Right -->
+    <path d="M 1188,396 L 1176,396 M 1176,408 L 1176,396"/>
+  </g>
+</svg>
