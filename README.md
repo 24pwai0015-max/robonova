@@ -2,7 +2,7 @@
 
 <img src="./resources/robonova-header-animated.svg" alt="RoboNova — Autonomous Intelligence &amp; Neural Robotics" width="100%" />
 
-# ⚡ RoboNova
+# RoboNova
 
 ### *Building Intelligent Machines — From Circuits to Embodied Autonomous Systems*
 
@@ -22,7 +22,7 @@
 
 </div>
 
-## 🌌 Overview
+## Overview
 
 **RoboNova** is an end-to-end robotics engineering endeavor chronicling the journey from physical hardware fundamentals to a fully autonomous, intelligent robotic assistant. Every milestone is built from first principles, rigorously tested, verified with real-world circuits, and documented in production-grade detail.
 
@@ -38,7 +38,7 @@
 
 ---
 
-## ⚡ Core Engineering Principle
+##  Core Engineering Principle
 
 > **FIRST LEARN → THEN UNDERSTAND → THEN DOCUMENT → THEN IMPLEMENT**
 
@@ -49,14 +49,14 @@
 
 ---
 
-## 🚀 Progress & Curriculum Roadmap
+## Progress & Curriculum Roadmap
 
-### 📦 Phase 0 — Foundation
+### Phase 0 — Foundation
 
 | Week | Focus Area | Status | Key Highlights |
 | :---: | :--- | :---: | :--- |
-| **Week 1** | **Robotics Fundamentals & Actuators** | **COMPLETE ✅** | Robot mechanics, sensor types, DC/servo/stepper motors, PWM control |
-| **Week 2** | **Electronics, Circuitry & Power Architecture** | **ACTIVE ⚡** | Ohm’s Law, breadboard prototyping, component physics, power domains |
+| **Week 1** | **Robotics Fundamentals & Actuators** | **COMPLETE ** | Robot mechanics, sensor types, DC/servo/stepper motors, PWM control |
+| **Week 2** | **Electronics, Circuitry & Power Architecture** | **ACTIVE ** | Ohm’s Law, breadboard prototyping, component physics, power domains |
 
 #### 🔬 Week 2 Breakdown:
 - **Day 1:** Electrical Fundamentals ($V, I, R$, Power)
@@ -64,7 +64,7 @@
 - **Day 3:** Visual Circuit Analysis & Schematic Reading
 - **Day 4:** Electronic Components (Resistors, Capacitors, Diodes, Transistors)
 - **Day 5:** Breadboard & Basic Circuits (Quiz: 100% Top Score)
-- **Day 6:** **Basic Circuit Integration & Troubleshooting ✅**
+- **Day 6:** **Basic Circuit Integration & Troubleshooting **
   - Open, closed, and short circuits under real robot loads
   - Voltage drop during motor startup and stall conditions
   - Inductive kickback ($V = -L \frac{di}{dt}$) and flyback diode protection
@@ -76,7 +76,7 @@
 
 ---
 
-## 🔋 Electrical Architecture Mental Model
+##  Electrical Architecture Mental Model
 
 ```text
                          🔋 CENTRAL BATTERY (LiPo 11.1V - 12V)
@@ -95,12 +95,12 @@
              │                         │                         │
              └──────── SIGNAL / DATA BUS ────────────────────────┘
                                        │
-                    ⚡ COMMON GROUND (GND) REFERENCE
+                    COMMON GROUND (GND) REFERENCE
 ```
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 roboNova/
